@@ -8,20 +8,11 @@ b) Testing possible pooling of DBS before chelex extraction using samples from T
 
 2. The data is already on Kure (/proj/meshnick/HTSF/160108_UNC22_0218_000000000-AL3Y2) but we need to move it out of the HTSF folder and into /proj/meshnick/sequence_reads/. That way it's backed up and we can unzip the files (only necessary because we are using Pear).
 
-3. Align with Pear! The first code was `pear -f DRC-GEN-1_XXXXX_L001_R1_001.fastq -r DRC-GEN-1_XXXXX_L001_R2_001.fastq -o PearOutputs/DRC-GEN-1 -b 64` and after that I used `for i in $(seq 2 5); do pear -f *$i*R1*.fastq -r *$i*R2*.fastq -o PearOutputs/DRC-GEN-$i -b 64; done`
-The -b 64 I found online when I initially got a "segmentation error" - I think it has to do with how the quality scores are encoded.
+3. Align with Pear! The first code was `pear -f DRC-GEN-1_XXXXX_L001_R1_001.fastq -r DRC-GEN-1_XXXXX_L001_R2_001.fastq -o PearOutputs/DRC-GEN-1 -c 40` and after that I used `for i in $(seq 2 5); do bsub pear -f *$i*R1*.fastq -r *$i*R2*.fastq -o PearOutputs/DRC-GEN-$i -c 40; done`
+The `bsub` part opens a new node for each one so the whole thing goes faster.
+the `-c 40` flag caps the PHRED scores at 40 (because otherwise you get PHRED scores up to the 70s in the overlapping part, which messes up SeekDeep later.
 
+4. Rezip pear outputs and put them on the bib6 server (patelj2/2016_01_12_Steph_varRegions_DBSpooling).
 
-
-
-
-4. Rezip pear outputs and put them on the bib6 server.
-
-we don't need to do that but we do need to put it on the bib6 server (/julianoCollaboration/rawSequenceData/plasmodium/falciparum/2016_01_12_Steph_varRegions_DBSpooling)
-
-3. Run the extractor program of SeekDeep to pull out the different PCR products from each sequencing file.
-
-Create new ID files, one for each library (so 8 total). Each ID file contains the gene name (with MID#), the forward primer, and the reverse primer (so, for example, one line is 'PfAMA1_MID9     CCATCAGGGAAATGTCCAGT    TTTCCTGCATGTCTTGAACA' Since I'm working under Jaymin's account these are located in /home/patelj2/2016_01_12_Steph_varRegions_DBSpooling. Also important to note is that the ID files correspond to what's in the libraries, i.e. MIDs 1/2/3/5/6 have the var regions and MIDs 7-9 have the dhfr, dhps, and AMA1.
-
-
-3. Use PEAR to align the forward and reverse sequences
+5. Run the extractor program of SeekDeep on the PEAR-assembled files to pull out the different PCR products. `sequenceTools extractor -fastq DRC-GEN-1.assembled.fastq.gz -checkComplement -minLen 50 -maxLen 600 -qualCheck 25 -qualCheckCutOff 0.75 -id varRegions1.id`
+I created new ID files, one for each library (so 8 total). Each ID file contains the gene name (with MID#), the forward primer, and the reverse primer (so, for example, one line is 'PfAMA1_MID9     CCATCAGGGAAATGTCCAGT    TTTCCTGCATGTCTTGAACA' Also important to note is that the ID files correspond to what's in the libraries, i.e. MIDs 1/2/3/5/6 have the var regions and MIDs 7-9 have the dhfr, dhps, and AMA1.
