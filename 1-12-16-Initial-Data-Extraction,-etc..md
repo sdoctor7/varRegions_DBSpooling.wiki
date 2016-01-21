@@ -24,7 +24,7 @@ I created new ID files, one for each library (so 8 total). Each ID file contains
 
 8. I had to reorganize things a little bit so that the folder hierarchies would be right. Here's a summary of what it looks like in the main project folder:
 > -**PearTests** (folder with extra PEAR assemblies and stuff I'm not using)
-> -**Sequences** [[original sequences (DRC...fastq); PearOutputs (folder with... you guessed it... PEAR Outputs)]]
+> -**Sequences** {original sequences (DRC...fastq); PearOutputs (folder with... you guessed it... PEAR Outputs)}
 > -**extractor folders**
 > -**ID files**
 
