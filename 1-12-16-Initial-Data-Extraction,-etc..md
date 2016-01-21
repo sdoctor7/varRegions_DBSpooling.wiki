@@ -42,12 +42,11 @@ var2csa_210   var2csa_210_MID4   MID4
 var2csa_210   var2csa_210_MID5   MID5
 
 12. Make sample directories: `sequenceTools makesampledirectories -file var2csa_210.tab.txt -dout var2csa_210_clustering` (do this for each amplicon)
-
-
 NOTE!!!!!
-One of my amplicons, var2csa_210, had a ton of reads (like hundreds of thousands) which would make the next step take forever. SO... based on some modelling by Nick, I decided to subset 15000 reads randomly and test those. But I can't just do head because that might introduce bias and it's complicated to do it randomly since the fastq format is 4 lines/sequence. Here's the code I used...
-`awk '{printf("%s",$0); n++; if(n%4==0) {printf("\n");} else {printf("\t\t");}}' | shuf | head -n 15000 | sed 's/\t\t/\n/g' | awk '{print $0 > "var2csa_210_MID1_subset.fastq"}'
+Two of my amplicons, var2csa_210 and PfAMA1, had a ton of reads (like hundreds of thousands) which would make the next step take forever. SO... based on some modelling by Nick(???), I decided to subset 15000 reads randomly and test those. But I can't just do head because that might introduce bias and it's complicated to do it randomly since the fastq format is 4 lines/sequence. Here's the code I used...
+`awk '{printf("%s",); n++; if(n%4==0) {printf("\n");} else {printf("\t\t");}}' | shuf | head -n 15000 | sed 's/\t\t/\n/g' | awk '{print  > "var2csa_210_MID1_subset.fastq"}'`
 I also had to make a new directory for it (var2csa_210_subset) and a new .tab.txt file as above.
 
-13. Batch. `cd var2csa_543
-sequenceTools batch -run qluster -ending fastq -alninfodir alnMaster -fastq THIS -markchimeras -par ~/../parobekc/SeekDeep/param_files/illumina_lkmer2 -noHomopolymerWeighting -additionalOut ../var2csa_543_clustering/locationByIndex/var2csa_543.tab.txt`
+13. Batch. 
+`cd var2csa_543`
+`sequenceTools batch -run qluster -ending fastq -alninfodir alnMaster -fastq THIS -markchimeras -par ~/../parobekc/SeekDeep/param_files/illumina_lkmer2 -noHomopolymerWeighting -additionalOut ../var2csa_543_clustering/locationByIndex/var2csa_543.tab.txt`
