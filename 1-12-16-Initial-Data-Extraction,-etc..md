@@ -23,12 +23,12 @@ the `-c 40` flag caps the PHRED scores at 40 (because otherwise you get PHRED sc
 I created new ID files, one for each library (so 8 total). Each ID file contains the gene name (with MID#), the forward primer, and the reverse primer (so, for example, one line is 'PfAMA1_MID9     CCATCAGGGAAATGTCCAGT    TTTCCTGCATGTCTTGAACA' Also important to note is that the ID files correspond to what's in the libraries, i.e. MIDs 1/2/3/5/6 have the var regions and MIDs 7-9 have the dhfr, dhps, and AMA1.
 
 8. I had to reorganize things a little bit so that the folder hierarchies would be right. Here's a summary of what it looks like in the main project folder:
-- PearTests (folder with extra PEAR assemblies and stuff I'm not using)
-- Sequences
-   - original sequences (DRC...fastq)
-   - PearOutputs (folder with... you guessed it... PEAR Outputs)
-- extractor folders
-- ID files
+-PearTests (folder with extra PEAR assemblies and stuff I'm not using)
+-Sequences
+   -original sequences (DRC...fastq)
+   -PearOutputs (folder with... you guessed it... PEAR Outputs)
+-extractor folders
+-ID files
 
 9. Make some directories. `mkdir var2csa_210 var2csa_543 win_28 win_51 win_55 win_5`
 
