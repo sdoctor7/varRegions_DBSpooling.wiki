@@ -48,3 +48,10 @@ I also had to make a new directory for it (var2csa_210_subset) and a new .tab.tx
 13. Batch. 
 `cd var2csa_543`
 `sequenceTools batch -run qluster -ending fastq -alninfodir alnMaster -fastq THIS -markchimeras -par ~/../parobekc/SeekDeep/param_files/illumina_lkmer2 -noHomopolymerWeighting -additionalOut ../var2csa_543_clustering/locationByIndex/var2csa_543.tab.txt`
+
+14. Process Clusters: 
+`sequenceTools processClusters -fastq output.fastq -par ~/SeekDeep/param_files/strict_nothingAtAll -markChimeras`
+NOTE: last time I used two additional flags: population and condensedCollapse. This time it said they weren't recognized...
+
+15. Make configs within a new config folder under my home directory:
+`sequenceTools genProjectConfig -mainDir /home/doctors/2016_01_varRegions_DBSpooling/var2csa_210_subset_clustering/clusters[timestamp] -shortName var2csa_210_subset -projectName var2csa_210_subset > /home/doctors/configs/var2csa_210_subset.config`
