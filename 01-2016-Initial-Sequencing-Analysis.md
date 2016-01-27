@@ -16,8 +16,8 @@ b) Testing possible pooling of DBS before chelex extraction using samples from T
 4. Align with PEAR. I used the code `pear -f DRC-GEN-1_XXXXX_L001_R1_001.fastq -r DRC-GEN-1_XXXXX_L001_R2_001.fastq -o PearOutputs/DRC-GEN-1 -c 40` (NOTE: the `-c 40` flag caps the PHRED scores at 40, because otherwise you get PHRED scores up to the 70s in the overlapping part, which messes up SeekDeep later) (NOTE: All sequences are in the Sequences folder and PEAR outputs are in the PearOutputs folder within it - except the junky ones that didn't work which are in a separate PearTests folder)
 
 5. Run the extractor program of SeekDeep on the PEAR-assembled files to pull out the different PCR products. 
-    sequenceTools extractor -fastq DRC-GEN-1.assembled.fastq.gz -checkComplement -minLen 50 -maxLen 600 -qualCheck 25 
-    -qualCheckCutOff 0.75 -id varRegions1.id`
+`    sequenceTools extractor -fastq DRC-GEN-1.assembled.fastq.gz -checkComplement -minLen 50 -maxLen 600 -qualCheck 25 `
+    `-qualCheckCutOff 0.75 -id varRegions1.id``
 I created new ID files, one for each library. Each ID file contains the gene name (with fake MID#), the forward primer, and the reverse primer (so, for example, one line is 'PfAMA1_MID9     CCATCAGGGAAATGTCCAGT    TTTCCTGCATGTCTTGAACA' Also important to note is that the ID files correspond to what's in the libraries, i.e. MIDs 1/2/3/5/6 have the var regions and MIDs 7-9 have the dhfr, dhps, and AMA1. The ID files are in the IDfiles folder and the extractor folders are in the ExtractorFolders folder
 (NOTE: Two of my amplicons, var2csa_210 and PfAMA1, had a ton of reads which would make the next step take forever. SO... based on some modelling by Nick(???), I decided to subset 15000 reads randomly and test those. But I can't just do head because that might introduce bias and it's complicated to do it randomly since the fastq format is 4 lines/sequence. Here's the code I used...
     awk '{printf("%s",); n++; if(n%4==0) {printf("\n");} else {printf("\t\t");}}' | shuf | head -n 15000 | sed  
