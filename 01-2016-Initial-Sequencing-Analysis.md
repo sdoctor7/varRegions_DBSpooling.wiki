@@ -1,13 +1,20 @@
 This is sequencing data for two projects, run on Illumina MiSeq 2x300 and library prepped using an NEBNext kit.
+
 a) Looking for variable non-microsatellites regions in Pf that can be used for population genetics analysis. In each library, there are 6 windows (2 from var2csa) to test. The libraries are 3D7 (Adapter 1), FCR3 (2), Dd2 (3), V1S (5), and an equal mixture of these (6).
+
 b) Testing possible pooling of DBS before chelex extraction using samples from Tanzania. Jolly extracted and pooled DNA from the same samples three ways - individually, then pool equal amounts of each sample (Adapter 7); extract in pools of 3, then pool equal amounts of each pool (Adapter 8); extract in pools of 10, then pool equal amounts of each pool (Adapter 9). Each of these three libraries includes products for dhps and dhfr (which are what we ultimately want to look at) as well as AMA1, which is more variable and therefore can give us a better idea of whether the variability is preserved across different pooling extraction methods.
 
 **01/14 - 01/22**
 **Initial analysis, adapted from my previous microsatellite work (see Repo DeepSequencingMicrosatellites):**
+
 1. Download one file and run it in FastQC
+
 2. The data is already on Kure (/proj/meshnick/HTSF/160108_UNC22_0218_000000000-AL3Y2) but we need to move it out of the HTSF folder and into /proj/meshnick/sequence_reads/. That way it's backed up and we can unzip it, move it, etc.
+
 3. Move to BIB6, and unzip. (NOTE: I had to install PEAR on BIB6. To do this, I created a "bin" folder and put the file in there and unzipped it. Then I added pear to my path) (NOTE: the folder for this project is 2016_01_varRegions_DBSpooling).
+
 4. Align with PEAR. I used the code `pear -f DRC-GEN-1_XXXXX_L001_R1_001.fastq -r DRC-GEN-1_XXXXX_L001_R2_001.fastq -o PearOutputs/DRC-GEN-1 -c 40` (NOTE: the `-c 40` flag caps the PHRED scores at 40, because otherwise you get PHRED scores up to the 70s in the overlapping part, which messes up SeekDeep later) (NOTE: All sequences are in the Sequences folder and PEAR outputs are in the PearOutputs folder within it - except the junky ones that didn't work which are in a separate PearTests folder)
+
 5. Run the extractor program of SeekDeep on the PEAR-assembled files to pull out the different PCR products. 
     sequenceTools extractor -fastq DRC-GEN-1.assembled.fastq.gz -checkComplement -minLen 50 -maxLen 600 -qualCheck 25 
     -qualCheckCutOff 0.75 -id varRegions1.id`
@@ -15,27 +22,36 @@ I created new ID files, one for each library. Each ID file contains the gene nam
 (NOTE: Two of my amplicons, var2csa_210 and PfAMA1, had a ton of reads which would make the next step take forever. SO... based on some modelling by Nick(???), I decided to subset 15000 reads randomly and test those. But I can't just do head because that might introduce bias and it's complicated to do it randomly since the fastq format is 4 lines/sequence. Here's the code I used...
     awk '{printf("%s",); n++; if(n%4==0) {printf("\n");} else {printf("\t\t");}}' | shuf | head -n 15000 | sed  
     's/\t\t/\n/g' | awk '{print  > "var2csa_210_MID1_subset.fastq"}'`
+
 6. Make some directories. `mkdir var2csa_210 var2csa_543 win_28 win_51 win_55 win_5`
+
 7. `mv *_extractor*/var2csa_210*.fastq var2csa_210` (may need to alter based on where the directories are; do this for each amplicon)
+
 8. Create some new files called (for example) var2csa_210.tab.txt which looks like this (located in the TABTXTfiles folder):
 var2csa_210   var2csa_210_MID1   MID1
 var2csa_210   var2csa_210_MID2   MID2
 var2csa_210   var2csa_210_MID3   MID3
 var2csa_210   var2csa_210_MID4   MID4
 var2csa_210   var2csa_210_MID5   MID5
+
 9. Make sample directories: `sequenceTools makesampledirectories -file var2csa_210.tab.txt -dout var2csa_210_clustering` (do this for each amplicon)
+
 10. Batch. 
     cd var2csa_543
     sequenceTools batch -run qluster -ending fastq -alninfodir alnMaster -fastq THIS -markchimeras -par 
     /home/doctors/param_files/illumina_lkmer1 -noHomopolymerWeighting -additionalOut 
     ../var2csa_543_clustering/locationByIndex/var2csa_543.tab.txt
+
 11. Process Clusters: 
     sequenceTools processClusters -fastq output.fastq -par /home/doctors/param_files/strict_nothingAtAll -markChimeras
+
 12. Make configs within a new config folder under my home directory:
     sequenceTools genProjectConfig -mainDir 
     /home/doctors/2016_01_varRegions_DBSpooling/var2csa_210_subset_clustering/clusters[timestamp] -shortName 
     var2csa_210_subset -projectName var2csa_210_subset > /home/doctors/configs/var2csa_210_subset.config
+
 13. View results:
     sequenceTools popClusteringViewer -mainDir /home/hathawan/hathaway/SeekDeepPrivate/serverResources -configDir 
     /home/doctors/configs -name pcv13 -port 9893
+
 Essentially the only ones that looked like they worked were PfAMA1 and var2csa210. The rest had way too many haplotypes
