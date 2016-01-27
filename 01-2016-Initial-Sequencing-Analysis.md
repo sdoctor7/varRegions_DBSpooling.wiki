@@ -7,15 +7,15 @@ b) Testing possible pooling of DBS before chelex extraction using samples from T
 **01/14 - 01/22**
 **Initial analysis, adapted from my previous microsatellite work (see Repo DeepSequencingMicrosatellites):**
 
-1. Download one file and run it in FastQC
+* Download one file and run it in FastQC
 
-2. The data is already on Kure (/proj/meshnick/HTSF/160108_UNC22_0218_000000000-AL3Y2) but we need to move it out of the HTSF folder and into /proj/meshnick/sequence_reads/. That way it's backed up and we can unzip it, move it, etc.
+* The data is already on Kure (/proj/meshnick/HTSF/160108_UNC22_0218_000000000-AL3Y2) but we need to move it out of the HTSF folder and into /proj/meshnick/sequence_reads/. That way it's backed up and we can unzip it, move it, etc.
 
-3. Move to BIB6, and unzip. (NOTE: I had to install PEAR on BIB6. To do this, I created a "bin" folder and put the file in there and unzipped it. Then I added pear to my path) (NOTE: the folder for this project is 2016_01_varRegions_DBSpooling).
+* Move to BIB6, and unzip. (NOTE: I had to install PEAR on BIB6. To do this, I created a "bin" folder and put the file in there and unzipped it. Then I added pear to my path) (NOTE: the folder for this project is 2016_01_varRegions_DBSpooling).
 
-4. Align with PEAR. I used the code `pear -f DRC-GEN-1_XXXXX_L001_R1_001.fastq -r DRC-GEN-1_XXXXX_L001_R2_001.fastq -o PearOutputs/DRC-GEN-1 -c 40` (NOTE: the `-c 40` flag caps the PHRED scores at 40, because otherwise you get PHRED scores up to the 70s in the overlapping part, which messes up SeekDeep later) (NOTE: All sequences are in the Sequences folder and PEAR outputs are in the PearOutputs folder within it - except the junky ones that didn't work which are in a separate PearTests folder)
+* Align with PEAR. I used the code `pear -f DRC-GEN-1_XXXXX_L001_R1_001.fastq -r DRC-GEN-1_XXXXX_L001_R2_001.fastq -o PearOutputs/DRC-GEN-1 -c 40` (NOTE: the `-c 40` flag caps the PHRED scores at 40, because otherwise you get PHRED scores up to the 70s in the overlapping part, which messes up SeekDeep later) (NOTE: All sequences are in the Sequences folder and PEAR outputs are in the PearOutputs folder within it - except the junky ones that didn't work which are in a separate PearTests folder)
 
-5. Run the extractor program of SeekDeep on the PEAR-assembled files to pull out the different PCR products. 
+* Run the extractor program of SeekDeep on the PEAR-assembled files to pull out the different PCR products. 
 ```
 sequenceTools extractor -fastq DRC-GEN-1.assembled.fastq.gz -checkComplement -minLen 50 -maxLen 600 -qualCheck 25 -qualCheckCutOff 0.75 -id varRegions1.id
 ```
@@ -27,21 +27,20 @@ awk '{printf("%s",); n++; if(n%4==0) {printf("\n");} else {printf("\t\t");}}' | 
 's/\t\t/\n/g' | awk '{print  > "var2csa_210_MID1_subset.fastq"}'`
 ```
 
-6. Make some directories. `mkdir var2csa_210 var2csa_543 win_28 win_51 win_55 win_5`
+* Make some directories. `mkdir var2csa_210 var2csa_543 win_28 win_51 win_55 win_5`
 
-7. `mv *_extractor*/var2csa_210*.fastq var2csa_210` (may need to alter based on where the directories are; do this for each amplicon)
+* `mv *_extractor*/var2csa_210*.fastq var2csa_210` (may need to alter based on where the directories are; do this for each amplicon)
 
-8. Create some new files called (for example) var2csa_210.tab.txt which looks like this (located in the TABTXTfiles folder):
+* Create some new files called (for example) var2csa_210.tab.txt which looks like this (located in the TABTXTfiles folder):
+var2csa_210   var2csa_210_MID1   MID1
+var2csa_210   var2csa_210_MID2   MID2
+var2csa_210   var2csa_210_MID3   MID3
+var2csa_210   var2csa_210_MID4   MID4
+var2csa_210   var2csa_210_MID5   MID5
 
-> var2csa_210   var2csa_210_MID1   MID1
-> var2csa_210   var2csa_210_MID2   MID2
-> var2csa_210   var2csa_210_MID3   MID3
-> var2csa_210   var2csa_210_MID4   MID4
-> var2csa_210   var2csa_210_MID5   MID5
+* Make sample directories: `sequenceTools makesampledirectories -file var2csa_210.tab.txt -dout var2csa_210_clustering` (do this for each amplicon)
 
-9. Make sample directories: `sequenceTools makesampledirectories -file var2csa_210.tab.txt -dout var2csa_210_clustering` (do this for each amplicon)
-
-10. Batch. 
+* Batch. 
 ```
 cd var2csa_543
 sequenceTools batch -run qluster -ending fastq -alninfodir alnMaster -fastq THIS -markchimeras -par 
@@ -49,19 +48,19 @@ sequenceTools batch -run qluster -ending fastq -alninfodir alnMaster -fastq THIS
 ../var2csa_543_clustering/locationByIndex/var2csa_543.tab.txt
 ```
 
-11. Process Clusters: 
+* Process Clusters: 
 ```
 sequenceTools processClusters -fastq output.fastq -par /home/doctors/param_files/strict_nothingAtAll -markChimeras
 ```
 
-12. Make configs within a new config folder under my home directory:
+* Make configs within a new config folder under my home directory:
 ```
 sequenceTools genProjectConfig -mainDir 
 /home/doctors/2016_01_varRegions_DBSpooling/var2csa_210_subset_clustering/clusters[timestamp] -shortName 
 var2csa_210_subset -projectName var2csa_210_subset > /home/doctors/configs/var2csa_210_subset.config
 ```
 
-13. View results:
+* View results:
 ```
 sequenceTools popClusteringViewer -mainDir /home/hathawan/hathaway/SeekDeepPrivate/serverResources -configDir 
 /home/doctors/configs -name pcv13 -port 9893
