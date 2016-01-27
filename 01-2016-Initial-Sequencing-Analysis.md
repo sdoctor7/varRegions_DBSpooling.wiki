@@ -4,8 +4,8 @@ a) Looking for variable non-microsatellites regions in Pf that can be used for p
 
 b) Testing possible pooling of DBS before chelex extraction using samples from Tanzania. Jolly extracted and pooled DNA from the same samples three ways - individually, then pool equal amounts of each sample (Adapter 7); extract in pools of 3, then pool equal amounts of each pool (Adapter 8); extract in pools of 10, then pool equal amounts of each pool (Adapter 9). Each of these three libraries includes products for dhps and dhfr (which are what we ultimately want to look at) as well as AMA1, which is more variable and therefore can give us a better idea of whether the variability is preserved across different pooling extraction methods.
 
-**01/14 - 01/22**
-**Initial analysis, adapted from my previous microsatellite work (see Repo DeepSequencingMicrosatellites):**
+# 01/14 - 01/22
+## Initial analysis, adapted from my previous microsatellite work (see Repo DeepSequencingMicrosatellites):
 
 * Download one file and run it in FastQC
 
@@ -66,4 +66,26 @@ sequenceTools popClusteringViewer -mainDir /home/hathawan/hathaway/SeekDeepPriva
 /home/doctors/configs -name pcv13 -port 9893
 ```
 
-Essentially the only ones that looked like they worked were PfAMA1 and var2csa210. The rest had way too many haplotypes
+Essentially the only ones that looked like they worked were PfAMA1 and var2csa210. The rest had way too many haplotypes it just looked ridiculous, basically looked like it didn't cluster. For the next while I've just concentrated on the Tanzania /DBS pooling part of the project so I'll separate out my next bits of work by amplicon.
+
+# 01/23 - 01/27
+## Troubleshooting the Tanzania amplicons
+
+### PfAMA1
+PfAMA1 results looked plausible. I learned that the reason why there were so many more reads here was because the amplicon is so much shorter than the other ones. Oops. Jon and Steve T were puzzled by the fact that among 120 samples there were only 7-10 haplotypes so I ran the whole set and got very similar results.
+
+### dhps
+As it turns out, the dhps amplicon is 623 bp, and our sequencing run only does 300 bp from either end... which means that PEAR is useless and that there is a 23bp window in the middle that doesn't get covered. It also turns out that neither of the codons we're interested falls in that window - they are both in the second half of the amplicon. So logically I decided to only use reads starting from the reverse primer. 
+
+To do this, I made a new ID file for only dhps, in which the forward and reverse primers were switched. Then I ran the extraction on both R1 and R2 sequencing files with the -noReverse flag and WITHOUT the -checkComplement flag. When I finished the pipeline, most of the haplotypes look real and the first codon (from the end - 581) is well-covered. The second (540) is in an area where a lot of the sequences' quality has fallen off... but some remain.
+
+Of note here is the fact that we're really only interested in SNPs and SeekDeep is meant for more of a holistic approach. Turns out Nick and Christian have developed another program that is meant more for SNPs - where you align the sequences to a reference and look at a certain SNP. So I'm going to try this - hopefully there will be enough reads that make it to 540 to get useful information. If not, we may need to try using different primers to ensure better coverage of the SNPs of interest.
+
+### dhfr
+When I looked at the dhfr clusters, I blasted the top 10 or so and it turned out that a lot of them came up as AMA1 or even bacterial stuff! Super weird.
+
+The dhfr amplicon is not longer than 600bp - it's 549 bp which means in theory it should have enough overlap to align well. However, for some reason the reverse reads are not even close to 300 bp - they are more like 180bp of nice sequence followed by random bursts. The SNP of interest falls ~20bp from the end of that 180bp nice part which means that some reads contained it and some did not. To combat this, I extracted dhfr and required a minLen of 146 (which would just barely include the SNP). I also tried the -compareSeq flag, in which you can provide a reference sequence the read must approximately match, but this produced exactly the same result. In the end I got roughly 900-1000 reads per library. I ran these through the pipeline and got a lot of PopUIDs that look like they go with each other, and all of those have the wild-type SNP (as expected). There are also a bunch that look completely different so that's odd.
+
+I'm also going to try the SNP program on dhfr.
+
+
